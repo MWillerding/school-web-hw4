@@ -1,3 +1,11 @@
+//Matt Willerding
+//11/09/2025
+//StudentTable.jsx
+//This is the parent component that manages the project's data/logic. It's responsible for fetching 
+// and storing the data from school-api backend, stores user search in 'query', diplays UI, and filters 
+//search query before passing it to the data grid. Also handles delete requests and passes data to its
+//children components to add or edit students.
+
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
@@ -8,12 +16,20 @@ import { API_URL } from "../api/studentAPI";
 import AddStudent from "./AddStudent";
 import EditStudent from "./EditStudent";
 import "./StudentTable.css";
+import SearchBox from "./SearchBox";
 
 function StudentTable() {
-  const [students, setStudents] = useState([]);
+  const [students, setStudents] = useState([]) ;
+  const [query, setQuery] =  useState('');  //new state to store user's search query
+  const handleQueryChange =(event) =>  //handler function that updates query state with any change
+  {
+    setQuery(event.target.value);
+
+  };
 
   const fetchStudents = async () => {
     const response = await axios.get(`${API_URL}`); // returns Promise
+    
 
     console.log(response.data);
     setStudents(response.data);
@@ -70,17 +86,47 @@ function StudentTable() {
     },
   ];
 
+
+  // Filter logic to run on every render. Creates new array by filtering 
+  //original students state based on current query state
+const filteredStudents = students.filter(student => {
+    const queryLower = query.toLowerCase();
+
+    // Check Student ID, Name, and Major against query state  
+    return (
+        student.studentId.toString().toLowerCase().includes(queryLower) ||
+        student.name.toLowerCase().includes(queryLower) ||
+        student.major.toLowerCase().includes(queryLower)
+    );
+});
+
+
+
   return (
     <div className="bg-container">
       <div className="tbl-container">
-        <div className="btn-container">
-          <AddStudent setStudents={setStudents}/>
-        </div>
+
+
+          <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0' }}>
+          <SearchBox query={query} handleChange={handleQueryChange} />
+          </div>   
+
+
+          <div className="btn-container">
+              <AddStudent setStudents={setStudents}/>
+          </div>
+
+
+
+
+
+          
         <DataGrid data-testid="student-table"
-          rows={students}
+        rows={filteredStudents} //change row prop so it uses filteredStudents array
           columns={columns}
           disableRowSelectionOnClick={true}
           getRowId={row => row.studentId}
+          
           getRowClassName={(params) =>
             params.indexRelativeToCurrentPage % 2 === 0 ? 'hot' : 'cold'
           }

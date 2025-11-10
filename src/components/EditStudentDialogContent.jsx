@@ -1,3 +1,7 @@
+//Matt Willerding
+//11/09/2025
+//EditStudentDialogContent.jsx
+
 import DialogContent from '@mui/material/DialogContent';
 import TextField from '@mui/material/TextField';
 import Stack from '@mui/material/Stack';
