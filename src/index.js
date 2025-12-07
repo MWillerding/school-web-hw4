@@ -1,19 +1,37 @@
+//index.js
+//Matt Willerding
+//HW5
+//12/7/2025
+
+//entry point for the REACT app
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import App from './App';
+import App from './App'; // to make sure it imports App, not StudentTable
 import reportWebVitals from './reportWebVitals';
-import StudentTable from './components/StudentTable';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
+
+//Render <App /> instead of specific components like StudentTable so that the logic in
+//App runs 1st to check authenitication status before determining what to display
+
 root.render(
-  <React.StrictMode>
-    {/* <App /> */}
-    <StudentTable />
-  </React.StrictMode>
+    <React.StrictMode>
+        <App />
+    </React.StrictMode>
 );
 
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
+
+
+
+
+
+
+
+
+
+
+
+

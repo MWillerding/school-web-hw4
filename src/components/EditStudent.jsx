@@ -1,7 +1,9 @@
 //Matt Willerding
 //11/09/2025
-//EditStudent.jsx -no changes
+//EditStudent.jsx
 
+//This files enable editing student records.
+//renders update button, sends PUT request to backend & refreshes update after edit
 import EditIcon from '@mui/icons-material/Edit';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -14,9 +16,10 @@ import { useState } from 'react';
 import { API_URL } from "../api/studentAPI";
 import EditStudentDialogContent from './EditStudentDialogContent';
 
-function EditStudent({ studentData, setStudents }) {
+//receives fetchStudent for table update
+function EditStudent({ studentData, fetchStudents }) {
 
-    const [open, setOpen] = useState(false); // initially hide edit diaglog window
+    const [open, setOpen] = useState(false); // initially hide edit dialog window
     const [student, setStudent] = useState({
         studentId: '',
         name: '',
@@ -25,7 +28,7 @@ function EditStudent({ studentData, setStudents }) {
     });
 
     const handleClickOpen = () => {
-        setOpen(true); // display edit diaglog window
+        setOpen(true); // display edit dialog window
         setStudent({
             studentId: studentData.studentId,
             name: studentData.name,
@@ -38,16 +41,19 @@ function EditStudent({ studentData, setStudents }) {
         setOpen(false); // close edit dialog window
     };
 
-    const fetchStudents = async () => {
-        const response = await axios.get(`${API_URL}`); // returns Promise
 
-        console.log(response.data);
-        setStudents(response.data);
-    };
-
+    //secure update operation
     const editStudent = async (studentId, student) => {
-        await axios.put(`${API_URL}/${studentId}`, student);
-        fetchStudents();
+        const token = sessionStorage.getItem("jwt");
+
+        await axios.put(`${API_URL}/${studentId}`, student, { //send PUT request w/ auth. header
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+            }
+        });
+
+        fetchStudents(); //update UI
     };
 
     const handleSave = () => {

@@ -18,7 +18,11 @@ import EditStudent from "./EditStudent";
 import "./StudentTable.css";
 import SearchBox from "./SearchBox";
 
-function StudentTable() {
+import Button from '@mui/material/Button';
+
+
+//accepts on onLogout prop for global logout.
+function StudentTable({ onLogout }) {
   const [students, setStudents] = useState([]) ;
   const [query, setQuery] =  useState('');  //new state to store user's search query
   const handleQueryChange =(event) =>  //handler function that updates query state with any change
@@ -26,19 +30,32 @@ function StudentTable() {
     setQuery(event.target.value);
 
   };
+    //secure read operation
+    const fetchStudents = async () => {
+        // retrieve token generated during login
+        const token = sessionStorage.getItem("jwt");
 
-  const fetchStudents = async () => {
-    const response = await axios.get(`${API_URL}`); // returns Promise
-    
+        // attach it to the header with authorization key .
+        //AuthenicationFilter on the backend specifically looks for this header
+        const response = await axios.get(`${API_URL}`, {
+            headers: { 'Authorization': token }
+        });
 
-    console.log(response.data);
-    setStudents(response.data);
-  };
+        setStudents(response.data);
 
-  const deleteStudent = async (studentId) => {
-    await axios.delete(`${API_URL}/${studentId}`);
-    fetchStudents();
-  };
+
+    };
+
+    //delete operation
+    const deleteStudent = async (studentId) => {
+        const token = sessionStorage.getItem("jwt"); //retrieve token
+        //send delete request w/ token
+        await axios.delete(`${API_URL}/${studentId}`, {
+            headers: { 'Authorization': token }
+        });
+        //refresh table data
+        fetchStudents();
+    };
 
   useEffect(() => {
     fetchStudents();
@@ -52,7 +69,7 @@ function StudentTable() {
     { field: 'studentId', headerName: 'Student ID', width: 120, headerAlign: 'center', align: 'center', headerClassName: 'custom-header' },
     { field: 'name', headerName: 'Name', width: 180, headerAlign: 'center', align: 'center', headerClassName: 'custom-header' },
     { field: 'major', headerName: 'Major', width: 180, headerAlign: 'center', align: 'center', headerClassName: 'custom-header' },
-    { field: 'year', headerName: 'Year', width: 80, headerAlign: 'center', align: 'center', headerClassName: 'custom-header' },
+    { field: 'year', headerName: 'Year', width: 80, headerAlign: 'center',    align: 'center', headerClassName: 'custom-header'  },
     {
       field: 'edit',
       headerName: '',
@@ -61,10 +78,11 @@ function StudentTable() {
       filterable: false,
       disableColumnMenu: true,
       headerClassName: 'custom-header',
-      headerAlign: 'center',
+      headerAlign: 'center' ,
       align: 'center',
+        //pass 'fetchStudents' down so child can refresh table after edits
       renderCell: (params) =>
-        <EditStudent studentData={params.row} setStudents={setStudents} />
+        <EditStudent studentData={params.row} fetchStudents={fetchStudents } />
     },
     {
       field: 'delete',
@@ -84,15 +102,16 @@ function StudentTable() {
         </Tooltip>
       ),
     },
+
   ];
 
 
-  // Filter logic to run on every render. Creates new array by filtering 
-  //original students state based on current query state
+  // Filter logic to run on every render. Creates new array by filtering
+  // original students state based on current query state
 const filteredStudents = students.filter(student => {
     const queryLower = query.toLowerCase();
 
-    // Check Student ID, Name, and Major against query state  
+    //  Check Student ID, Name, and Major against query state
     return (
         student.studentId.toString().toLowerCase().includes(queryLower) ||
         student.name.toLowerCase().includes(queryLower) ||
@@ -102,19 +121,27 @@ const filteredStudents = students.filter(student => {
 
 
 
-  return (
-    <div className="bg-container">
-      <div className="tbl-container">
+    return (
+        <div className="bg-container">
+            <div className="tbl-container">
 
+                <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0' }}>
+                    <SearchBox query={query} handleChange={handleQueryChange} />
+                </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', margin: '10px 0' }}>
-          <SearchBox query={query} handleChange={handleQueryChange} />
-          </div>   
+                <div className="btn-container">
+                    <AddStudent fetchStudents={fetchStudents}/>
 
-
-          <div className="btn-container">
-              <AddStudent setStudents={setStudents}/>
-          </div>
+                    {/* add the signout button  */}
+                    <Button
+                        variant="outlined"
+                        color="error"
+                        style={{ marginLeft: '10px' }}
+                        onClick={onLogout}
+                    >
+                        Sign Out
+                    </Button>
+                </div>
 
 
 

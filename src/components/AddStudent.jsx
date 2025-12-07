@@ -1,8 +1,12 @@
 //Matt Willerding
-//HW4
-//AddStudent.jsx -No changes to this file
+//HW5
+//AddStudent.jsx
+//12/7/2025
 
-
+//Provides interface and logic for creating new student records in database.
+//renders dialog window w/ input for student records
+//constructs POST request to backend
+//accepts fetchStudents prop to update student table after an update
 
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -13,14 +17,12 @@ import { useState } from 'react';
 import { API_URL } from "../api/studentAPI";
 import AddStudentDialogContent from './AddStudentDialogContent';
 
-function AddStudent({ setStudents }) {
 
+//receives fetchStudents to refresh the table
+function AddStudent({ fetchStudents }) {
     const [open, setOpen] = useState(false);
     const [student, setStudent] = useState({
-        studentId: '',
-        name: '',
-        major: '',
-        year: 0
+        studentId: '', name: '', major: '', year: 0
     });
 
     const handleClickOpen = () => {
@@ -35,16 +37,19 @@ function AddStudent({ setStudents }) {
         setStudent({ ...student, [event.target.name]: event.target.value });
     }
 
-    const fetchStudents = async () => {
-        const response = await axios.get(`${API_URL}`); // returns Promise
 
-        console.log(response.data);
-        setStudents(response.data);
-    };
-
+    //create operation
     const addStudent = async (student) => {
-        await axios.post(`${API_URL}`, student);
-        fetchStudents();
+        const token = sessionStorage.getItem("jwt");
+
+        await axios.post(`${API_URL}`, student, { //send POST request w/ auth. header
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': token
+            }
+        });
+
+        fetchStudents(); // fetch function to update UI
     };
 
     const handleSave = () => {
